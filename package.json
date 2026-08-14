@@ -1,0 +1,9 @@
+{
+  "name": "repro-smithy-typescript-2182",
+  "private": true,
+  "type": "module",
+  "description": "Minimal repro for smithy-lang/smithy-typescript#2182 — TypeError in toEndpointV1 when Object.prototype has enumerable properties",
+  "dependencies": {
+    "@aws-sdk/client-s3": "3.1074.0"
+  }
+}
