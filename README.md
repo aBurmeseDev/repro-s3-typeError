@@ -9,16 +9,20 @@ npm install
 node repro.js
 ```
 
-## Expected
-
-Request serializes without error.
-
-## Actual
+## Output
 
 ```
-TypeError: endpoint.headers[name].join is not a function
-    at toEndpointV1 (node_modules/@smithy/core/dist-cjs/submodules/transport/index.js:164:85)
+Test 1: without Object.prototype extension
+   OK (network error expected)
+
+Test 2: with enumerable property on Object.prototype
+  FAIL: endpoint.headers[name].join is not a function
+  at: at toEndpointV1 (.../node_modules/@smithy/core/dist-cjs/submodules/transport/index.js:164:85)
 ```
+
+Test 1 shows the baseline works fine — the request serializes and only fails because there's no real server.
+
+Test 2 adds an enumerable property to `Object.prototype` and the SDK crashes during serialization before even reaching the network.
 
 ## Root Cause
 
@@ -27,8 +31,8 @@ TypeError: endpoint.headers[name].join is not a function
 ## Fix
 
 ```diff
- for (const name in endpoint.headers) {
-+  if (!Object.hasOwn(endpoint.headers, name)) continue;
+-for (const name in endpoint.headers) {
++for (const name of Object.keys(endpoint.headers)) {
    v1Endpoint.headers[name.toLowerCase()] = endpoint.headers[name].join(", ");
  }
 ```
