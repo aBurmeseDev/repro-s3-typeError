@@ -1,6 +1,6 @@
 # Repro: `TypeError: endpoint.headers[name].join is not a function`
 
-Minimal reproduction for [smithy-lang/smithy-typescript#2182](https://github.com/smithy-lang/smithy-typescript/issues/2182) / [aws/aws-sdk-js-v3#8115](https://github.com/aws/aws-sdk-js-v3/issues/8115).
+Minimal repro for [smithy-lang/smithy-typescript#2182](https://github.com/smithy-lang/smithy-typescript/issues/2182) / [aws/aws-sdk-js-v3#8115](https://github.com/aws/aws-sdk-js-v3/issues/8115).
 
 ## Setup
 
@@ -15,20 +15,20 @@ node repro.js
 Test 1: without Object.prototype extension
    OK (network error expected)
 
-Test 2: with enumerable property on Object.prototype
+Test 2: with enum property on Object.prototype
   FAIL: endpoint.headers[name].join is not a function
   at: at toEndpointV1 (.../node_modules/@smithy/core/dist-cjs/submodules/transport/index.js:164:85)
 ```
 
-Test 1 shows the baseline works fine — the request serializes and only fails because there's no real server.
+Test 1 shows the baseline works fine, the request serializes and only fails because there's no real server.
 
 Test 2 adds an enumerable property to `Object.prototype` and the SDK crashes during serialization before even reaching the network.
 
-## Root Cause
+## Potential Root Cause
 
 `toEndpointV1` in `@smithy/core` uses `for (const name in endpoint.headers)` to iterate headers. `for...in` enumerates inherited properties from `Object.prototype`. When any enumerable property exists on `Object.prototype`, the loop picks it up and calls `.join()` on a non-array value.
 
-## Fix
+## Potential Fix
 
 ```diff
 -for (const name in endpoint.headers) {
